@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Kedai Kopi Senja — Daniandra Prayudisty Ilham</title>
+  <meta name="description" content="Praktikum Web Visualization: dashboard interaktif Chart.js karya Daniandra Prayudisty Ilham (103012300052).">
+  <meta name="author" content="Daniandra Prayudisty Ilham">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0B0A12;
+      --panel: rgba(22, 20, 34, 0.86);
+      --line: rgba(255, 255, 255, 0.10);
+      --text: #F5F1EA;
+      --muted: #A9A3B6;
+      --red: #EF4444;
+      --orange: #F97316;
+      --amber: #F59E0B;
+      --green: #10B981;
+      --indigo: #6366F1;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; min-height: 100vh; overflow-x: hidden;
+      font-family: 'Plus Jakarta Sans', sans-serif; color: var(--text); background: var(--bg);
+    }
+    #bg { position: fixed; inset: 0; z-index: -2; pointer-events: none; }
+    .aurora {
+      position: fixed; inset: -20%; z-index: -3; filter: blur(80px); opacity: .55;
+      background:
+        radial-gradient(40% 35% at 20% 20%, rgba(239, 68, 68, .45), transparent 70%),
+        radial-gradient(35% 30% at 80% 25%, rgba(249, 115, 22, .40), transparent 70%),
+        radial-gradient(40% 35% at 60% 85%, rgba(99, 102, 241, .40), transparent 70%);
+      animation: drift 18s ease-in-out infinite alternate;
+    }
+    @keyframes drift { to { transform: translate3d(4%, -3%, 0) rotate(8deg) scale(1.08); } }
+    .wrap { width: min(1180px, 100% - 32px); margin: 0 auto; }
+
+    /* Navbar */
+    nav { position: sticky; top: 0; z-index: 20; backdrop-filter: blur(14px);
+          background: rgba(11, 10, 18, .55); border-bottom: 1px solid var(--line); }
+    nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .brand { font-family: 'JetBrains Mono', monospace; font-weight: 700; letter-spacing: .02em; }
+    .brand span { color: var(--orange); }
+    .nav-links a { color: var(--muted); text-decoration: none; margin-left: 22px; font-weight: 600; font-size: 14px; }
+    .nav-links a:hover { color: var(--text); }
+
+    /* Hero */
+    .hero { display: grid; grid-template-columns: 1.25fr .75fr; gap: 48px; align-items: center; padding: 72px 0 40px; }
+    .tag { display: inline-flex; gap: 8px; align-items: center; padding: 6px 14px; border-radius: 999px;
+           background: var(--panel); border: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+    .tag i { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px var(--green);
+             animation: pulse 1.6s infinite; }
+    @keyframes pulse { 50% { opacity: .35; } }
+    h1 { font-size: clamp(38px, 6vw, 72px); line-height: 1.02; margin: 18px 0 16px; letter-spacing: -.03em; font-weight: 800; }
+    h1 .grad { background: linear-gradient(90deg, var(--red), var(--orange), var(--amber));
+               -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .typing { font-family: 'JetBrains Mono', monospace; color: var(--amber); min-height: 1.5em; font-size: 16px; }
+    .typing::after { content: '▍'; animation: pulse 1s infinite; margin-left: 2px; }
+    .lead { color: var(--muted); font-size: 17px; line-height: 1.7; max-width: 560px; }
+    .cta { display: flex; gap: 12px; margin-top: 26px; flex-wrap: wrap; }
+    .btn { padding: 14px 22px; border-radius: 14px; font-weight: 700; text-decoration: none; color: var(--text);
+           border: 1px solid var(--line); background: var(--panel); transition: transform .25s, box-shadow .25s; }
+    .btn.primary { background: linear-gradient(135deg, var(--red), var(--orange)); border: 0; color: #fff;
+                   box-shadow: 0 10px 30px rgba(239, 68, 68, .35); }
+    .btn:hover { transform: translateY(-3px); }
+
+    /* Kartu pembuat */
+    .creator { position: relative; border-radius: 28px; padding: 26px; text-align: center;
+               background: var(--panel); border: 1px solid var(--line); backdrop-filter: blur(10px);
+               transition: transform .2s ease-out; }
+    .avatar { position: relative; width: 190px; height: 190px; margin: 0 auto 18px; border-radius: 50%; padding: 5px;
+              background: conic-gradient(from 0deg, var(--red), var(--orange), var(--amber), var(--indigo), var(--red));
+              animation: spin 6s linear infinite; }
+    .avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block;
+                  border: 4px solid var(--bg); animation: spin 6s linear infinite reverse; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .creator h2 { margin: 0; font-size: 22px; }
+    .nim { font-family: 'JetBrains Mono', monospace; color: var(--orange); margin-top: 6px; letter-spacing: .08em; }
+    .badge { display: inline-block; margin-top: 14px; font-size: 12px; color: var(--muted);
+             padding: 6px 12px; border-radius: 999px; border: 1px dashed var(--line); }
+
+    /* KPI */
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 30px 0 56px; }
+    .kpi, .carousel { backdrop-filter: blur(12px); }
+    .kpi { padding: 20px; border-radius: 20px; background: var(--panel); border: 1px solid var(--line); }
+    .kpi small { color: var(--muted); font-weight: 600; }
+    .kpi b { display: block; font-size: 32px; margin-top: 6px; font-family: 'JetBrains Mono', monospace; }
+
+    /* Carousel */
+    .section-title { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 18px; }
+    .section-title h2 { margin: 0; font-size: clamp(26px, 3.5vw, 38px); letter-spacing: -.02em; }
+    .section-title p { margin: 6px 0 0; color: var(--muted); }
+    .carousel { position: relative; border-radius: 28px; background: var(--panel); border: 1px solid var(--line);
+                overflow: hidden; touch-action: pan-y; user-select: none; }
+    .track { display: flex; transition: transform .7s cubic-bezier(.22, 1, .36, 1); }
+    .slide { min-width: 100%; padding: 28px 28px 70px; }
+    .slide h3 { margin: 0 0 4px; font-size: 20px; }
+    .slide .desc { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+    .chart-box { position: relative; height: 380px; }
+    .arrows { display: flex; gap: 10px; }
+    .arrow { width: 48px; height: 48px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel);
+             color: var(--text); font-size: 20px; cursor: pointer; transition: background .2s, transform .2s; }
+    .arrow:hover { background: rgba(255, 255, 255, .12); transform: scale(1.06); }
+    .dots { position: absolute; bottom: 22px; left: 0; right: 0; display: flex; justify-content: center; gap: 10px; }
+    .dot { width: 10px; height: 10px; border-radius: 999px; border: 0; background: rgba(255, 255, 255, .25);
+           cursor: pointer; transition: width .35s, background .35s; padding: 0; }
+    .dot.active { width: 34px; background: linear-gradient(90deg, var(--red), var(--orange)); }
+    .progress { position: absolute; top: 0; left: 0; height: 3px; width: 0;
+                background: linear-gradient(90deg, var(--red), var(--amber)); }
+    .hint { color: var(--muted); font-size: 13px; margin-top: 12px; text-align: center; }
+
+    footer { margin: 64px 0 30px; padding-top: 24px; border-top: 1px solid var(--line);
+             display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: 14px; }
+    footer b { color: var(--text); }
+
+    .reveal { opacity: 0; transform: translateY(30px); }
+
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; padding-top: 40px; }
+      .creator { order: -1; }
+      .kpis { grid-template-columns: repeat(2, 1fr); }
+      .nav-links { display: none; }
+      .chart-box { height: 300px; }
+      .slide { padding: 20px 16px 64px; }
+      .section-title { flex-direction: column; align-items: start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+  <!-- Library dari CDN — tidak perlu install apa pun -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
+</head>
+<body>
+  <div class="aurora"></div>
+  <canvas id="bg"></canvas>
+
+  <nav>
+    <div class="wrap">
+      <div class="brand">daniandra<span>.viz</span></div>
+      <div class="nav-links">
+        <a href="#ringkasan">Ringkasan</a>
+        <a href="#grafik">Grafik</a>
+        <a href="#pembuat">Pembuat</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <span class="tag reveal"><i></i> Praktikum Web Visualization · Chart.js</span>
+        <h1 class="reveal">Dashboard Penjualan<br><span class="grad">Kedai Kopi Senja</span></h1>
+        <div class="typing reveal" id="typing"></div>
+        <p class="lead reveal">Visualisasi data penjualan, pengunjung, dan kategori produk periode Juli – Desember 2026,
+          dibangun dengan HTML, CSS, JavaScript, Chart.js, dan GSAP.</p>
+        <div class="cta reveal">
+          <a class="btn primary" href="#grafik">Lihat Grafik ↓</a>
+          <a class="btn" href="#pembuat">Tentang Pembuat</a>
+        </div>
+      </div>
+
+      <aside class="creator reveal" id="pembuat" aria-label="Pembuat dashboard">
+        <div class="avatar"><img src="assets/daniandra.webp" alt="Foto Daniandra Prayudisty Ilham" width="480" height="480"></div>
+        <h2>Daniandra Prayudisty Ilham</h2>
+        <div class="nim">NIM 103012300052</div>
+        <div class="badge">Dibuat oleh Daniandra</div>
+      </aside>
+    </section>
+
+    <section class="kpis" id="ringkasan" aria-label="Ringkasan angka">
+      <div class="kpi reveal"><small>Total Penjualan</small><b><span data-count="798">0</span> jt</b></div>
+      <div class="kpi reveal"><small>Total Pengunjung</small><b data-count="5920">0</b></div>
+      <div class="kpi reveal"><small>Pertumbuhan Jul → Des</small><b>+<span data-count="147">0</span>%</b></div>
+      <div class="kpi reveal"><small>Kategori Terlaris</small><b>Kopi</b></div>
+    </section>
+
+    <section id="grafik">
+      <div class="section-title reveal">
+        <div>
+          <h2>Grafik Interaktif</h2>
+          <p>Geser, klik panah, atau tekan ← → di keyboard.</p>
+        </div>
+        <div class="arrows">
+          <button class="arrow" id="prev" aria-label="Grafik sebelumnya">‹</button>
+          <button class="arrow" id="next" aria-label="Grafik berikutnya">›</button>
+        </div>
+      </div>
+
+      <div class="carousel reveal" id="carousel" aria-roledescription="carousel" aria-label="Grafik dashboard">
+        <div class="progress" id="progress"></div>
+        <div class="track" id="track">
+          <div class="slide" role="group" aria-roledescription="slide" aria-label="1 dari 4">
+            <h3>Penjualan Bulanan (Bar)</h3>
+            <p class="desc">Penjualan dalam juta rupiah per bulan.</p>
+            <div class="chart-box"><canvas id="barChart"></canvas></div>
+          </div>
+          <div class="slide" role="group" aria-roledescription="slide" aria-label="2 dari 4">
+            <h3>Tren Pengunjung (Line)</h3>
+            <p class="desc">Jumlah pengunjung kedai setiap bulan.</p>
+            <div class="chart-box"><canvas id="lineChart"></canvas></div>
+          </div>
+          <div class="slide" role="group" aria-roledescription="slide" aria-label="3 dari 4">
+            <h3>Kategori Produk (Pie)</h3>
+            <p class="desc">Komposisi penjualan per kategori dalam persen.</p>
+            <div class="chart-box"><canvas id="pieChart"></canvas></div>
+          </div>
+          <div class="slide" role="group" aria-roledescription="slide" aria-label="4 dari 4">
+            <h3>Penjualan vs Pengunjung (Kombinasi)</h3>
+            <p class="desc">Membandingkan dua data sekaligus dengan dua sumbu.</p>
+            <div class="chart-box"><canvas id="comboChart"></canvas></div>
+          </div>
+        </div>
+        <div class="dots" id="dots"></div>
+      </div>
+      <p class="hint" id="live" aria-live="polite"></p>
+    </section>
+
+    <footer>
+      <div>© 2026 · Dibuat oleh <b>Daniandra Prayudisty Ilham</b> — NIM <b>103012300052</b></div>
+      <div>Praktikum Web Visualization · Chart.js · GSAP · Vercel</div>
+    </footer>
+  </main>
+
+  <script>
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // ===== Data (data dummy sendiri) =====
+    const bulan = ['Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    const penjualan = [85, 110, 98, 135, 160, 210];
+    const pengunjung = [640, 820, 760, 990, 1180, 1530];
+
+    // ===== Gaya default Chart.js =====
+    Chart.defaults.color = '#A9A3B6';
+    Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+    Chart.defaults.borderColor = 'rgba(255,255,255,0.08)';
+    Chart.defaults.plugins.title.color = '#F5F1EA';
+    Chart.defaults.plugins.title.font = { size: 15, weight: '700' };
+    Chart.defaults.maintainAspectRatio = false;
+
+    function gradient(ctx, a, b) {
+      const g = ctx.createLinearGradient(0, 0, 0, 380);
+      g.addColorStop(0, a); g.addColorStop(1, b); return g;
+    }
+
+    const charts = [];
+
+    // 1. BAR CHART
+    const barCtx = document.getElementById('barChart').getContext('2d');
+    charts.push(new Chart(barCtx, {
+      type: 'bar',
+      data: { labels: bulan,
+              datasets: [{ label: 'Penjualan (juta)', data: penjualan, borderRadius: 10,
+                           backgroundColor: gradient(barCtx, '#EF4444', 'rgba(249,115,22,0.35)') }] },
+      options: { responsive: true,
+                 animation: { duration: 1200, easing: 'easeOutQuart', delay: c => c.dataIndex * 90 },
+                 plugins: { title: { display: true, text: 'Penjualan Kedai Kopi Senja per Bulan' } } }
+    }));
+
+    // 2. LINE CHART
+    const lineCtx = document.getElementById('lineChart').getContext('2d');
+    charts.push(new Chart(lineCtx, {
+      type: 'line',
+      data: { labels: bulan,
+              datasets: [{ label: 'Pengunjung', data: pengunjung, borderColor: '#F97316', borderWidth: 3,
+                           pointBackgroundColor: '#F59E0B', pointRadius: 5, pointHoverRadius: 8,
+                           backgroundColor: gradient(lineCtx, 'rgba(249,115,22,0.45)', 'rgba(249,115,22,0)'),
+                           tension: 0.4, fill: true }] },
+      options: { responsive: true, scales: { y: { beginAtZero: true } },
+                 animation: { duration: 1400, easing: 'easeOutCubic' },
+                 plugins: { title: { display: true, text: 'Jumlah Pengunjung per Bulan' } } }
+    }));
+
+    // 3. PIE CHART
+    charts.push(new Chart(document.getElementById('pieChart'), {
+      type: 'pie',
+      data: { labels: ['Kopi', 'Non-Kopi', 'Makanan Ringan', 'Merchandise'],
+              datasets: [{ data: [48, 22, 24, 6], borderColor: '#0B0A12', borderWidth: 3, hoverOffset: 18,
+                           backgroundColor: ['#EF4444', '#F59E0B', '#10B981', '#6366F1'] }] },
+      options: { responsive: true,
+                 animation: { animateRotate: true, animateScale: true, duration: 1300 },
+                 plugins: { title: { display: true, text: 'Komposisi Penjualan per Kategori (%)' },
+                            legend: { position: window.innerWidth < 768 ? 'bottom' : 'right' } } }
+    }));
+
+    // 4. KOMBINASI
+    charts.push(new Chart(document.getElementById('comboChart'), {
+      data: { labels: bulan,
+              datasets: [
+                { type: 'bar', label: 'Penjualan (juta)', data: penjualan, yAxisID: 'y',
+                  backgroundColor: 'rgba(239,68,68,0.65)', borderRadius: 8 },
+                { type: 'line', label: 'Pengunjung', data: pengunjung, yAxisID: 'y1',
+                  borderColor: '#6366F1', backgroundColor: '#6366F1', tension: 0.4, borderWidth: 3 } ] },
+      options: { responsive: true, interaction: { mode: 'index', intersect: false },
+                 scales: { y: { beginAtZero: true, position: 'left' },
+                           y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false } } },
+                 plugins: { title: { display: true, text: 'Penjualan vs Pengunjung' } } }
+    }));
+
+    // ===== Carousel =====
+    const track = document.getElementById('track');
+    const slides = [...track.children];
+    const dotsBox = document.getElementById('dots');
+    const live = document.getElementById('live');
+    const progress = document.getElementById('progress');
+    const names = ['Penjualan Bulanan', 'Tren Pengunjung', 'Kategori Produk', 'Penjualan vs Pengunjung'];
+    let index = 0, timer = null, paused = false;
+    const DURATION = 6000;
+
+    slides.forEach((_, i) => {
+      const d = document.createElement('button');
+      d.className = 'dot'; d.setAttribute('aria-label', 'Ke grafik ' + (i + 1));
+      d.addEventListener('click', () => go(i));
+      dotsBox.appendChild(d);
+    });
+
+    function go(i) {
+      index = (i + slides.length) % slides.length;
+      track.style.transform = `translateX(-${index * 100}%)`;
+      [...dotsBox.children].forEach((d, j) => d.classList.toggle('active', j === index));
+      live.textContent = `Grafik ${index + 1} dari ${slides.length}: ${names[index]}`;
+      const c = charts[index]; c.reset(); c.update();   // animasi ulang grafik aktif
+      restart();
+    }
+
+    function restart() {
+      clearInterval(timer);
+      if (reduce) return;
+      progress.style.transition = 'none'; progress.style.width = '0';
+      requestAnimationFrame(() => {
+        if (paused) return;
+        progress.style.transition = `width ${DURATION}ms linear`; progress.style.width = '100%';
+      });
+      timer = setInterval(() => { if (!paused) go(index + 1); }, DURATION);
+    }
+
+    document.getElementById('next').addEventListener('click', () => go(index + 1));
+    document.getElementById('prev').addEventListener('click', () => go(index - 1));
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') go(index + 1);
+      if (e.key === 'ArrowLeft') go(index - 1);
+    });
+
+    const carousel = document.getElementById('carousel');
+    carousel.addEventListener('mouseenter', () => { paused = true; progress.style.width = progress.getBoundingClientRect().width + 'px'; progress.style.transition = 'none'; });
+    carousel.addEventListener('mouseleave', () => { paused = false; restart(); });
+
+    // Swipe / drag
+    let startX = null;
+    carousel.addEventListener('pointerdown', e => { startX = e.clientX; });
+    carousel.addEventListener('pointerup', e => {
+      if (startX === null) return;
+      const dx = e.clientX - startX; startX = null;
+      if (Math.abs(dx) > 50) go(index + (dx < 0 ? 1 : -1));
+    });
+
+    go(0);
+
+    // ===== Efek mengetik =====
+    const words = ['> data dummy · Juli – Desember 2026', '> dibuat oleh Daniandra Prayudisty Ilham', '> NIM 103012300052'];
+    const typingEl = document.getElementById('typing');
+    let w = 0, ch = 0, del = false;
+    (function type() {
+      const word = words[w];
+      typingEl.textContent = word.slice(0, ch);
+      if (!del && ch < word.length) ch++;
+      else if (!del) { del = true; return setTimeout(type, 1600); }
+      else if (ch > 0) ch--;
+      else { del = false; w = (w + 1) % words.length; }
+      setTimeout(type, del ? 30 : 55);
+    })();
+
+    // ===== Animasi masuk (GSAP) + angka berjalan =====
+    if (!reduce && window.gsap) {
+      gsap.registerPlugin(ScrollTrigger);
+      gsap.to('.hero .reveal', { opacity: 1, y: 0, duration: .9, stagger: .12, ease: 'power3.out' });
+      gsap.utils.toArray('.kpis .reveal, #grafik .reveal').forEach(el =>
+        gsap.to(el, { opacity: 1, y: 0, duration: .8, ease: 'power3.out',
+                      scrollTrigger: { trigger: el, start: 'top 88%' } }));
+    } else {
+      document.querySelectorAll('.reveal').forEach(el => { el.style.opacity = 1; el.style.transform = 'none'; });
+    }
+
+    document.querySelectorAll('[data-count]').forEach(el => {
+      const target = +el.dataset.count;
+      const run = () => {
+        if (reduce) { el.textContent = target.toLocaleString('id-ID'); return; }
+        const t0 = performance.now();
+        (function tick(t) {
+          const p = Math.min((t - t0) / 1600, 1), e = 1 - Math.pow(1 - p, 3);
+          el.textContent = Math.round(target * e).toLocaleString('id-ID');
+          if (p < 1) requestAnimationFrame(tick);
+        })(t0);
+      };
+      new IntersectionObserver((en, ob) => { if (en[0].isIntersecting) { run(); ob.disconnect(); } }).observe(el);
+    });
+
+    // ===== Kartu foto miring mengikuti mouse =====
+    const card = document.querySelector('.creator');
+    if (!reduce && matchMedia('(pointer: fine)').matches) {
+      card.addEventListener('mousemove', e => {
+        const r = card.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+        card.style.transform = `perspective(800px) rotateY(${x * 12}deg) rotateX(${-y * 12}deg)`;
+      });
+      card.addEventListener('mouseleave', () => card.style.transform = '');
+    }
+
+    // ===== Latar partikel (canvas) =====
+    const cv = document.getElementById('bg'), cx = cv.getContext('2d');
+    let pts = [], mouse = { x: -999, y: -999 };
+    function size() {
+      cv.width = innerWidth; cv.height = innerHeight;
+      const n = innerWidth < 768 ? 40 : 90;
+      pts = Array.from({ length: n }, () => ({ x: Math.random() * cv.width, y: Math.random() * cv.height,
+        vx: (Math.random() - .5) * .4, vy: (Math.random() - .5) * .4 }));
+    }
+    size(); addEventListener('resize', size);
+    addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+    (function draw() {
+      cx.clearRect(0, 0, cv.width, cv.height);
+      for (const p of pts) {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0 || p.x > cv.width) p.vx *= -1;
+        if (p.y < 0 || p.y > cv.height) p.vy *= -1;
+        const dm = Math.hypot(p.x - mouse.x, p.y - mouse.y);
+        if (dm < 120 && dm > 0) { p.x += (p.x - mouse.x) / dm; p.y += (p.y - mouse.y) / dm; }
+        cx.fillStyle = 'rgba(249,115,22,0.5)'; cx.beginPath(); cx.arc(p.x, p.y, 1.6, 0, Math.PI * 2); cx.fill();
+      }
+      for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+        const d = Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y);
+        if (d < 120) { cx.strokeStyle = `rgba(239,68,68,${(1 - d / 120) * .18})`;
+          cx.beginPath(); cx.moveTo(pts[i].x, pts[i].y); cx.lineTo(pts[j].x, pts[j].y); cx.stroke(); }
+      }
+      if (!reduce && !document.hidden) requestAnimationFrame(draw);
+      else if (!reduce) setTimeout(() => requestAnimationFrame(draw), 500);
+    })();
+  </script>
+</body>
+</html>
