@@ -292,6 +292,7 @@
       options: { responsive: true,
                  animation: { animateRotate: true, animateScale: true, duration: 1300 },
                  plugins: { title: { display: true, text: 'Komposisi Penjualan per Kategori (%)' },
+                            tooltip: { callbacks: { label: c => ` ${c.label}: ${c.parsed}%` } },
                             legend: { position: window.innerWidth < 768 ? 'bottom' : 'right' } } }
     }));
 
