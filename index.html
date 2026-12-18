@@ -117,6 +117,10 @@
     footer { margin: 64px 0 30px; padding-top: 24px; border-top: 1px solid var(--line);
              display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: 14px; }
     footer b { color: var(--text); }
+    .foot-link { text-decoration: none; }
+    .foot-link:hover b { color: var(--orange); }
+    .badge.linkedin { text-decoration: none; color: var(--text); border-style: solid; transition: background .2s, border-color .2s; }
+    .badge.linkedin:hover { background: #0A66C2; border-color: #0A66C2; }
 
     .reveal { opacity: 0; transform: translateY(30px); }
 
@@ -149,7 +153,7 @@
       <div class="nav-links">
         <a href="#ringkasan">Ringkasan</a>
         <a href="#grafik">Grafik</a>
-        <a href="#pembuat">Pembuat</a>
+        <a href="https://www.linkedin.com/in/daniandra" target="_blank" rel="noopener noreferrer">Pembuat ↗</a>
       </div>
     </div>
   </nav>
@@ -164,7 +168,7 @@
           dibangun dengan HTML, CSS, JavaScript, Chart.js, dan GSAP.</p>
         <div class="cta reveal">
           <a class="btn primary" href="#grafik">Lihat Grafik ↓</a>
-          <a class="btn" href="#pembuat">Tentang Pembuat</a>
+          <a class="btn" href="https://www.linkedin.com/in/daniandra" target="_blank" rel="noopener noreferrer">Tentang Pembuat ↗</a>
         </div>
       </div>
 
@@ -172,7 +176,7 @@
         <div class="avatar"><img src="assets/daniandra.webp" alt="Foto Daniandra Prayudisty Ilham" width="480" height="480"></div>
         <h2>Daniandra Prayudisty Ilham</h2>
         <div class="nim">NIM 103012300052</div>
-        <div class="badge">Dibuat oleh Daniandra</div>
+        <a class="badge linkedin" href="https://www.linkedin.com/in/daniandra" target="_blank" rel="noopener noreferrer">in&nbsp; LinkedIn · Dibuat oleh Daniandra ↗</a>
       </aside>
     </section>
 
@@ -225,7 +229,7 @@
     </section>
 
     <footer>
-      <div>© 2026 · Dibuat oleh <b>Daniandra Prayudisty Ilham</b> — NIM <b>103012300052</b></div>
+      <div>© 2026 · Dibuat oleh <a class="foot-link" href="https://www.linkedin.com/in/daniandra" target="_blank" rel="noopener noreferrer"><b>Daniandra Prayudisty Ilham</b></a> — NIM <b>103012300052</b></div>
       <div>Praktikum Web Visualization · Chart.js · GSAP · Vercel</div>
     </footer>
   </main>
